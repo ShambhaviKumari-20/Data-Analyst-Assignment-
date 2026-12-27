@@ -1,0 +1,251 @@
+[
+ {
+  "id": "Q1",
+  "title": "Delivered orders after cleaning (all 16 weeks)",
+  "sql": "SELECT count(*) AS delivered_orders FROM fact_orders;",
+  "columns": [
+   "delivered_orders"
+  ],
+  "rows": [
+   [
+    316981
+   ]
+  ]
+ },
+ {
+  "id": "Q2",
+  "title": "Net GMV by city since launch, ranked",
+  "sql": "SELECT rank() OVER (ORDER BY sum(gmv - refund_amount) DESC) AS rank, city,\n       round(sum(gmv), 2) AS gmv, round(sum(refund_amount), 2) AS refunds,\n       round(sum(gmv - refund_amount), 2) AS net_gmv\nFROM fact_orders WHERE since_launch GROUP BY city ORDER BY rank;",
+  "columns": [
+   "rank",
+   "city",
+   "gmv",
+   "refunds",
+   "net_gmv"
+  ],
+  "rows": [
+   [
+    1,
+    "Bengaluru",
+    32768928.7,
+    645156.96,
+    32123771.74
+   ],
+   [
+    2,
+    "Mumbai",
+    29750190.0,
+    586162.51,
+    29164027.49
+   ],
+   [
+    3,
+    "Gurugram",
+    17351666.92,
+    334294.26,
+    17017372.66
+   ],
+   [
+    4,
+    "Hyderabad",
+    17133019.82,
+    317167.3,
+    16815852.52
+   ]
+  ]
+ },
+ {
+  "id": "Q3",
+  "title": "Night share of orders since launch (%)",
+  "sql": "SELECT count(*) FILTER (is_night) AS night_orders, count(*) AS all_orders,\n       round(100.0 * count(*) FILTER (is_night) / count(*), 2) AS night_share_pct\nFROM fact_orders WHERE since_launch;",
+  "columns": [
+   "night_orders",
+   "all_orders",
+   "night_share_pct"
+  ],
+  "rows": [
+   [
+    29343,
+    173726,
+    16.89
+   ]
+  ]
+ },
+ {
+  "id": "Q4",
+  "title": "Average order value (GMV), night and day, since launch",
+  "sql": "SELECT CASE WHEN is_night THEN 'night' ELSE 'day' END AS period, round(avg(gmv), 2) AS aov\nFROM fact_orders WHERE since_launch GROUP BY is_night ORDER BY is_night DESC;",
+  "columns": [
+   "period",
+   "aov"
+  ],
+  "rows": [
+   [
+    "night",
+    475.08
+   ],
+   [
+    "day",
+    575.3
+   ]
+  ]
+ },
+ {
+  "id": "Q5",
+  "title": "On-time %, night and day, since launch",
+  "sql": "SELECT CASE WHEN is_night THEN 'night' ELSE 'day' END AS period,\n       round(100.0 * avg(CAST(on_time AS INTEGER)), 2) AS on_time_pct\nFROM fact_orders WHERE since_launch GROUP BY is_night ORDER BY is_night DESC;",
+  "columns": [
+   "period",
+   "on_time_pct"
+  ],
+  "rows": [
+   [
+    "night",
+    80.31
+   ],
+   [
+    "day",
+    66.58
+   ]
+  ]
+ },
+ {
+  "id": "Q6",
+  "title": "Contribution margin per order, night and day, since launch",
+  "sql": "SELECT CASE WHEN is_night THEN 'night' ELSE 'day' END AS period,\n       round(avg(margin), 2) AS margin_per_order, round(sum(margin), 0) AS total_margin\nFROM fact_orders WHERE since_launch GROUP BY is_night ORDER BY is_night DESC;",
+  "columns": [
+   "period",
+   "margin_per_order",
+   "total_margin"
+  ],
+  "rows": [
+   [
+    "night",
+    -21.52,
+    -631513.0
+   ],
+   [
+    "day",
+    97.17,
+    14030314.0
+   ]
+  ]
+ },
+ {
+  "id": "Q7",
+  "title": "City with the most negative margin per night order",
+  "sql": "SELECT city, round(avg(margin), 2) AS margin_per_night_order\nFROM fact_orders WHERE since_launch AND is_night GROUP BY city ORDER BY margin_per_night_order;",
+  "columns": [
+   "city",
+   "margin_per_night_order"
+  ],
+  "rows": [
+   [
+    "Hyderabad",
+    -52.14
+   ],
+   [
+    "Gurugram",
+    -50.65
+   ],
+   [
+    "Mumbai",
+    -9.41
+   ],
+   [
+    "Bengaluru",
+    -1.77
+   ]
+  ]
+ },
+ {
+  "id": "Q8",
+  "title": "Night repeat rate (%)",
+  "sql": "SELECT count(*) AS night_customers, count(*) FILTER (n >= 2) AS repeat_customers,\n       round(100.0 * count(*) FILTER (n >= 2) / count(*), 2) AS repeat_rate_pct\nFROM (SELECT customer_id, count(*) AS n FROM fact_orders WHERE since_launch AND is_night GROUP BY customer_id);",
+  "columns": [
+   "night_customers",
+   "repeat_customers",
+   "repeat_rate_pct"
+  ],
+  "rows": [
+   [
+    8968,
+    7687,
+    85.72
+   ]
+  ]
+ },
+ {
+  "id": "Q9",
+  "title": "Refund rate (refunded GMV as % of GMV), night and day, since launch",
+  "sql": "SELECT CASE WHEN is_night THEN 'night' ELSE 'day' END AS period,\n       round(100.0 * sum(refund_amount) / sum(gmv), 2) AS refund_rate_pct\nFROM fact_orders WHERE since_launch GROUP BY is_night ORDER BY is_night DESC;",
+  "columns": [
+   "period",
+   "refund_rate_pct"
+  ],
+  "rows": [
+   [
+    "night",
+    2.72
+   ],
+   [
+    "day",
+    1.81
+   ]
+  ]
+ },
+ {
+  "id": "Q10",
+  "title": "Duplicate order rows removed",
+  "sql": "SELECT count(*) - count(DISTINCT order_id) AS duplicate_rows_removed FROM raw_orders;",
+  "columns": [
+   "duplicate_rows_removed"
+  ],
+  "rows": [
+   [
+    3702
+   ]
+  ]
+ },
+ {
+  "id": "Q11",
+  "title": "Raw rows with UTC timestamps",
+  "sql": "SELECT count(*) AS utc_rows FROM raw_orders WHERE created_at LIKE '%Z';",
+  "columns": [
+   "utc_rows"
+  ],
+  "rows": [
+   [
+    102224
+   ]
+  ]
+ },
+ {
+  "id": "Q12",
+  "title": "Night orders per assigned user and % lift",
+  "sql": "WITH g AS (\n    SELECT e.experiment_group, count(DISTINCT e.customer_id) AS assigned_users, count(f.order_id) AS night_orders\n    FROM raw_experiment e\n    LEFT JOIN fact_orders f ON f.customer_id = e.customer_id AND f.is_night AND f.since_launch\n    GROUP BY e.experiment_group)\nSELECT experiment_group, assigned_users, night_orders,\n       round(night_orders / assigned_users, 4) AS orders_per_user,\n       round(100.0 * ((night_orders / assigned_users)\n             / max(night_orders / assigned_users) FILTER (experiment_group = 'control') OVER () - 1), 2) AS lift_vs_control_pct\nFROM g ORDER BY experiment_group DESC;",
+  "columns": [
+   "experiment_group",
+   "assigned_users",
+   "night_orders",
+   "orders_per_user",
+   "lift_vs_control_pct"
+  ],
+  "rows": [
+   [
+    "free_delivery",
+    21098,
+    15754,
+    0.7467,
+    14.85
+   ],
+   [
+    "control",
+    20902,
+    13589,
+    0.6501,
+    0.0
+   ]
+  ]
+ }
+]

@@ -1,0 +1,43 @@
+{
+ "waterfall": [
+  [
+   "Raw rows",
+   340249,
+   340249
+  ],
+  [
+   "Duplicate rows removed",
+   -3702,
+   336547
+  ],
+  [
+   "Test orders removed",
+   -900,
+   335647
+  ],
+  [
+   "Refund rows moved to a column",
+   -10005,
+   325642
+  ],
+  [
+   "Cancelled orders excluded",
+   -8661,
+   316981
+  ]
+ ],
+ "raw": 340249,
+ "duplicates": 3702,
+ "final": 316981,
+ "cancelled": 8661,
+ "refund_rows": 10005,
+ "refund_rows_raw": 10128,
+ "test_raw": 917,
+ "test_after_dedup": 900,
+ "utc_rows": 102224,
+ "city_spellings": 13,
+ "city_rows_fixed": 102359,
+ "night_since_launch_correct": 29343,
+ "night_since_launch_if_utc_ignored": 23837,
+ "refunds_in_other_period": 4303
+}
